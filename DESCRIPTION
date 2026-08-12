@@ -1,0 +1,18 @@
+Package: herringebirdrepro
+Type: Project
+Title: Pacific Herring and eBird Event Study
+Version: 1.0.0
+Authors@R: person("Jacob", "Dingwall", role = c("aut", "cre"))
+Description: Reproducible analysis code for an event-linked study of coastal
+    bird observations and Pacific herring spawning in the Strait of Georgia.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports:
+    data.table,
+    ggplot2,
+    glmmTMB,
+    igraph,
+    lme4,
+    lmerTest,
+    pbkrtest,
+    sf
