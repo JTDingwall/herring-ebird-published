@@ -121,6 +121,7 @@ fit_distance_case_study <- function(
   results[, q_value := stats::p.adjust(family_p, "BH"),
           by = .(species, outcome, period)]
   results[, `:=`(
+    event_anchor = "first_recorded_start_date",
     ratio = exp(estimate),
     ratio_conf_low = exp(conf_low),
     ratio_conf_high = exp(conf_high),
