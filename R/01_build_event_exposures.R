@@ -71,7 +71,7 @@ distance_band_exposures <- function(links) {
     include.lowest = TRUE
   )]
   x[distance_km == 26, band := labels[[length(labels)]]]
-  x[, period := event_period(distance_event_day, phase_specific = FALSE)]
+  x[, period := event_period(event_day, phase_specific = FALSE)]
   x <- x[!is.na(period) & !is.na(band)]
   x[, term := paste("distance", band, period, sep = "_")]
   wide <- data.table::dcast(
@@ -144,8 +144,7 @@ build_event_exposures <- function(
                    "detections.rds")
   required_columns(
     events,
-    c("event_id", "start_date", "end_date", "latitude", "longitude",
-      "spawn_index"),
+    c("event_id", "start_date", "latitude", "longitude", "spawn_index"),
     "herring_events.rds"
   )
   required_columns(species, "species", "species_registry.rds")
@@ -170,14 +169,11 @@ build_event_exposures <- function(
   ]
   if (!nrow(checklists)) stop("No eligible checklists remain", call. = FALSE)
 
+  # All current analyses, including the distance case study, anchor day 0 to
+  # the first recorded DFO StartDate. EndDate, midpoint, and inferred-onset
+  # fallbacks are intentionally not used.
   events[, start_date := as.Date(start_date)]
-  events[, end_date := as.Date(end_date)]
   events <- events[!is.na(start_date)]
-  events[, distance_anchor := as.Date(data.table::fifelse(
-    !is.na(end_date),
-    floor((as.numeric(start_date) + as.numeric(end_date)) / 2),
-    as.numeric(start_date)
-  ), origin = "1970-01-01")]
 
   checklist_sf <- sf::st_as_sf(
     checklists,
@@ -204,15 +200,11 @@ build_event_exposures <- function(
       checklist_id = checklists$checklist_id[[i]],
       event_id = events$event_id[j],
       distance_km = distance,
-      event_day = as.integer(checklists$checklist_date[[i]] - events$start_date[j]),
-      distance_event_day = as.integer(
-        checklists$checklist_date[[i]] - events$distance_anchor[j]
-      )
+      event_day = as.integer(checklists$checklist_date[[i]] - events$start_date[j])
     )
   }))
   links <- links[
-    (event_day >= -28 & event_day <= 28 & distance_km <= 20) |
-      (distance_event_day >= -28 & distance_event_day <= 28 & distance_km <= 26)
+    event_day >= -28 & event_day <= 28 & distance_km <= 26
   ]
   assert_unique(links, c("checklist_id", "event_id"), "event links")
 
@@ -227,7 +219,7 @@ build_event_exposures <- function(
   }
 
   distance_links <- links[
-    distance_event_day >= -28 & distance_event_day <= 28 & distance_km <= 26
+    event_day >= -28 & event_day <= 28 & distance_km <= 26
   ]
   distance_blocks <- build_event_blocks(
     distance_links,
