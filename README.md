@@ -36,10 +36,10 @@ checklist_id, species, count_raw
 `herring_events.rds` — one row per recorded spawn event:
 
 ```
-event_id, start_date, end_date, latitude, longitude, spawn_index
+event_id, start_date, latitude, longitude, spawn_index
 ```
 
-`end_date` and `spawn_index` may be missing. The primary analysis anchors day 0 to `start_date`. The focused distance analysis retains its documented midpoint anchor when both start and end dates are available.
+`start_date` is required and `spawn_index` may be missing. Additional source fields, including `end_date`, may be retained in the input but are not used to define event day. All current analyses, including the focused distance analysis, anchor day 0 to the first recorded DFO `start_date`. No midpoint, end-date fallback, or inferred biological onset is used.
 
 `species_registry.rds` — exactly the 49 prespecified focal species:
 
@@ -70,10 +70,10 @@ Generated files are written under `data/derived/` and `output/`; both directorie
 
 ## Workflow
 
-1. `R/01_build_event_exposures.R` applies checklist eligibility rules, links checklists to all concurrent spawn events, constructs connected event blocks, and creates the near/reference event-time exposures.
+1. `R/01_build_event_exposures.R` applies checklist eligibility rules, links checklists to all concurrent spawn events, anchors every event-time analysis to the first recorded DFO start date, constructs connected event blocks, and creates the near/reference and distance-band exposures.
 2. `R/02_fit_primary_models.R` fits species-level reporting and positive finite-count mixed models and applies Benjamini–Hochberg correction over fixed 49-species outcome families.
 3. `R/03_secondary_analyses.R` runs the phase-specific timing, observation-process, pretrend, and zero-truncated negative-binomial diagnostics.
-4. `R/04_distance_case_study.R` fits the 13 × 2-km distance-band models for Bald Eagle and Glaucous-winged Gull.
+4. `R/04_distance_case_study.R` fits the 13 × 2-km StartDate-anchored distance-band models for Bald Eagle and Glaucous-winged Gull.
 5. `R/05_make_figures.R` produces compact manuscript-style summaries from the generated model tables.
 
 The models estimate associations in checklist reporting and reported group size conditional on a positive numeric report. They do not estimate biological absence, absolute abundance, causal effects, or individual movement.
