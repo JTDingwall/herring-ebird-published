@@ -18,4 +18,14 @@ if git grep -nE '(checklist_id|observer_cluster|location_cluster).*(=|,).*[0-9]{
   exit 1
 fi
 
-echo "Release scan passed: no tracked data or generated outputs."
+if git grep -nE '(distance_anchor|distance_event_day|midpoint anchor|midpoint of the recorded)' -- README.md R; then
+  echo "Obsolete midpoint/end-date distance anchor detected." >&2
+  exit 1
+fi
+
+if ! git grep -q 'first_recorded_start_date' -- R/04_distance_case_study.R; then
+  echo "Distance output does not record the StartDate anchor." >&2
+  exit 1
+fi
+
+echo "Release scan passed: no tracked data, generated outputs, or obsolete distance anchors."
